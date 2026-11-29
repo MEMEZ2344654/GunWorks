@@ -5,7 +5,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 
-/** Per-gun-stack state (rounds loaded, reload timer), kept in the vanilla custom_data component so it syncs and saves for free. */
 public final class GunData {
     private GunData() {}
 
@@ -16,6 +15,11 @@ public final class GunData {
     public static int getAmmo(ItemStack s) { return tag(s).getInt("ammo"); }
     public static void setAmmo(ItemStack s, int a) {
         CustomData.update(DataComponents.CUSTOM_DATA, s, t -> t.putInt("ammo", Math.max(0, a)));
+    }
+
+    public static int getMode(ItemStack s) { return tag(s).getInt("mode"); }
+    public static void setMode(ItemStack s, int m) {
+        CustomData.update(DataComponents.CUSTOM_DATA, s, t -> t.putInt("mode", Math.max(0, m)));
     }
 
     public static long reloadEnd(ItemStack s) { return tag(s).getLong("reloadEnd"); }

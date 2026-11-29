@@ -23,7 +23,6 @@ public class GunItem extends Item {
 
     public GunDef def() { return def; }
 
-    /** New guns from the creative tab come with a full standard mag. */
     @Override
     public ItemStack getDefaultInstance() {
         ItemStack s = super.getDefaultInstance();
@@ -31,30 +30,26 @@ public class GunItem extends Item {
         return s;
     }
 
-    /** Left click is for shooting, never for breaking blocks. */
     @Override
     public boolean canAttackBlock(BlockState state, Level level, BlockPos pos, Player player) { return false; }
 
-    /** Firing changes the stack's data every shot - don't replay the "pull the item out" animation for that. */
     @Override
     public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
         return slotChanged || oldStack.getItem() != newStack.getItem();
     }
 
-    /** Runs every tick on the server for guns in an inventory: finishes reloads. */
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
         if (level.isClientSide || !(entity instanceof ServerPlayer sp)) return;
         long end = GunData.reloadEnd(stack);
         if (end <= 0) return;
-        if (!selected || sp.getMainHandItem() != stack) {      // put the gun away mid-reload = cancelled
+        if (!selected || sp.getMainHandItem() != stack) {
             GunData.clearReload(stack);
             return;
         }
         if (level.getGameTime() >= end) GunLogic.finishReload(sp, stack, def);
     }
 
-    // ammo bar under the item in inventories
     @Override public boolean isBarVisible(ItemStack stack) { return true; }
     @Override public int getBarWidth(ItemStack stack) {
         int cap = def.magSize(GunAttachments.mag(stack));
@@ -66,6 +61,7 @@ public class GunItem extends Item {
     public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, List<Component> tooltip, TooltipFlag flag) {
         Mag mag = GunAttachments.mag(stack);
         tooltip.add(Component.literal("Ammo: " + GunData.getAmmo(stack) + " / " + def.magSize(mag)));
+        tooltip.add(Component.literal("Fire mode: " + def.mode(stack).label));
         tooltip.add(Component.literal("Magazine: " + switch (mag) {
             case STANDARD -> "Standard";
             case EXTENDED -> "Extended";

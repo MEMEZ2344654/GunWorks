@@ -8,10 +8,15 @@
   "item.gunworks.ar15_suppressor": "AR-15 Suppressor",
   "item.gunworks.ar15_extended_mag": "AR-15 Extended Magazine",
   "item.gunworks.ar15_drum_mag": "AR-15 Drum Magazine",
+  "item.gunworks.m16": "M16",
+  "item.gunworks.m16_suppressor": "M16 Suppressor",
+  "item.gunworks.m16_extended_mag": "M16 Extended Magazine",
+  "item.gunworks.m16_drum_mag": "M16 Drum Magazine",
   "item.gunworks.ammo_9mm": "9mm Rounds",
   "item.gunworks.ammo_556": "5.56mm Rounds",
   "gui.gunworks.attachments": "Attachments",
   "key.gunworks.reload": "Reload",
   "key.gunworks.attachments": "Open Attachments Menu",
+  "key.gunworks.firemode": "Change Fire Mode",
   "key.categories.gunworks": "Gunworks"
 }

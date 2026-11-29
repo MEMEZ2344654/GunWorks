@@ -25,9 +25,22 @@ public final class Guns {
             128.0,
             new int[] {30, 40, 60},
             new int[] {50, 60, 85})
-            .aim(-0.5689f, 0.2183f, 0.5573f, -10f, 0.30f, 1.30f, 0.3f);
+            .aim(-0.5689f, 0.2183f, 0.5573f, -10f, 0.30f, 1.30f, 0.3f)
+            .modes(FireMode.AUTO, FireMode.SEMI);
 
-    public static final List<GunDef> ALL = List.of(MAC10, AR15);
+    public static final GunDef M16 = new GunDef(
+            "m16", ModItems.AMMO_556,
+            4.5f,
+            2,
+            true,
+            0.008f,
+            160.0,
+            new int[] {30, 40, 60},
+            new int[] {50, 60, 85})
+            .aim(-0.5703f, 0.1980f, 0.5493f, -10f, 0.30f, 1.25f, 0.25f)
+            .modes(FireMode.AUTO, FireMode.BURST, FireMode.SEMI);
+
+    public static final List<GunDef> ALL = List.of(MAC10, AR15, M16);
 
     public static void init() {}
 }

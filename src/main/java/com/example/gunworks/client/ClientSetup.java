@@ -21,6 +21,9 @@ public class ClientSetup {
     public static final KeyMapping ATTACHMENTS =
             new KeyMapping("key.gunworks.attachments", GLFW.GLFW_KEY_Z, "key.categories.gunworks");
 
+    public static final KeyMapping FIRE_MODE =
+            new KeyMapping("key.gunworks.firemode", GLFW.GLFW_KEY_V, "key.categories.gunworks");
+
     @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> MenuScreens.register(ModMenus.ATTACHMENT.get(), AttachmentScreen::new));
@@ -30,6 +33,7 @@ public class ClientSetup {
     public static void onKeys(RegisterKeyMappingsEvent event) {
         event.register(RELOAD);
         event.register(ATTACHMENTS);
+        event.register(FIRE_MODE);
     }
 
     @SubscribeEvent

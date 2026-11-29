@@ -2,6 +2,7 @@ package com.example.gunworks;
 
 import com.example.gunworks.GunAttachments.Mag;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.RegistryObject;
 
 public final class GunDef {
@@ -13,6 +14,9 @@ public final class GunDef {
     public final double range;
     private final int[] magSize;
     private final int[] reloadTicks;
+
+    public FireMode[] fireModes;
+    public int burstSize = 3;
 
     public float aimX, aimY, aimZ, aimYaw = -10f, aimDist = 0.3f, aimZoom = 1.2f, aimSpread = 0.4f;
 
@@ -29,6 +33,7 @@ public final class GunDef {
         this.range = range;
         this.magSize = magSize;
         this.reloadTicks = reloadTicks;
+        this.fireModes = automatic ? new FireMode[] {FireMode.AUTO} : new FireMode[] {FireMode.SEMI};
         this.gun        = ModItems.ITEMS.register(id, () -> new GunItem(this, new Item.Properties().stacksTo(1)));
         this.suppressor = ModItems.ITEMS.register(id + "_suppressor",   () -> new Item(new Item.Properties().stacksTo(16)));
         this.extMag     = ModItems.ITEMS.register(id + "_extended_mag", () -> new Item(new Item.Properties().stacksTo(16)));
@@ -44,6 +49,15 @@ public final class GunDef {
         this.aimZoom = zoom;
         this.aimSpread = spreadMul;
         return this;
+    }
+
+    public GunDef modes(FireMode... modes) {
+        this.fireModes = modes;
+        return this;
+    }
+
+    public FireMode mode(ItemStack stack) {
+        return fireModes[Math.floorMod(GunData.getMode(stack), fireModes.length)];
     }
 
     public int magSize(Mag m)     { return magSize[m.ordinal()]; }

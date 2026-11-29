@@ -9,7 +9,7 @@ import net.minecraftforge.network.SimpleChannel;
 public final class Network {
     private Network() {}
 
-    private static final int VERSION = 2;
+    private static final int VERSION = 3;
     public static final SimpleChannel CHANNEL = ChannelBuilder
             .named(ResourceLocation.fromNamespaceAndPath(Gunworks.MOD_ID, "main"))
             .networkProtocolVersion(VERSION)

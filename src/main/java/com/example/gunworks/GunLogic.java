@@ -131,6 +131,17 @@ public final class GunLogic {
         return want - left;
     }
 
+    public static void cycleMode(ServerPlayer sp) {
+        ItemStack gun = sp.getMainHandItem();
+        if (!(gun.getItem() instanceof GunItem gi)) return;
+        GunDef def = gi.def();
+        if (def.fireModes.length < 2 || GunData.isReloading(gun)) return;
+        int next = (Math.floorMod(GunData.getMode(gun), def.fireModes.length) + 1) % def.fireModes.length;
+        GunData.setMode(gun, next);
+        sound(sp.serverLevel(), sp, SoundEvents.LEVER_CLICK, 0.6f, 1.6f);
+        sp.displayClientMessage(Component.literal("Fire mode: " + def.fireModes[next].label), true);
+    }
+
     public static void startReload(ServerPlayer sp) {
         ItemStack gun = sp.getMainHandItem();
         if (!(gun.getItem() instanceof GunItem gi)) return;

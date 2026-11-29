@@ -1,5 +1,6 @@
 package com.example.gunworks.client;
 
+import com.example.gunworks.FireMode;
 import com.example.gunworks.GunActionPacket;
 import com.example.gunworks.GunAttachments;
 import com.example.gunworks.GunAttachments.Mag;
@@ -30,6 +31,7 @@ public final class ClientEvents {
     private static float recoil, prevRecoil;
     private static int lastAmmo = -1;
     private static boolean wasDown;
+    private static int attackClicks, burstLeft;
     private static float aimProgress, prevAimProgress, lastZoom = 1f;
     private static boolean aiming, aimSent;
 
@@ -60,8 +62,11 @@ public final class ClientEvents {
         prevRecoil = recoil;
         recoil *= 0.55f;
         prevAimProgress = aimProgress;
+        int clicks = attackClicks;
+        attackClicks = 0;
 
         if (player == null) {
+            burstLeft = 0;
             lastAmmo = -1;
             wasDown = false;
             aiming = false;
@@ -88,7 +93,7 @@ public final class ClientEvents {
             aimSent = wantAim;
         }
 
-        if (!(gun.getItem() instanceof GunItem gi)) { lastAmmo = -1; wasDown = false; return; }
+        if (!(gun.getItem() instanceof GunItem gi)) { lastAmmo = -1; wasDown = false; burstLeft = 0; return; }
 
         int ammo = GunData.getAmmo(gun);
         if (lastAmmo >= 0 && ammo < lastAmmo) recoil = 1f;
@@ -98,11 +103,30 @@ public final class ClientEvents {
 
         while (ClientSetup.RELOAD.consumeClick()) Network.sendToServer(GunActionPacket.RELOAD);
         while (ClientSetup.ATTACHMENTS.consumeClick()) Network.sendToServer(GunActionPacket.ATTACHMENTS);
+        while (ClientSetup.FIRE_MODE.consumeClick()) Network.sendToServer(GunActionPacket.CYCLE_MODE);
 
+        FireMode mode = gi.def().mode(gun);
         boolean down = mc.options.keyAttack.isDown() && mc.mouseHandler.isMouseGrabbed();
-        boolean want = gi.def().automatic ? down : (down && !wasDown);
+        boolean pressed = clicks > 0 || (down && !wasDown);
         wasDown = down;
-        if (want && !player.getCooldowns().isOnCooldown(gun.getItem())) Network.sendToServer(GunActionPacket.FIRE);
+
+        boolean want;
+        switch (mode) {
+            case AUTO -> { burstLeft = 0; want = down; }
+            case BURST -> {
+                if (pressed && burstLeft == 0) burstLeft = gi.def().burstSize;
+                want = burstLeft > 0;
+            }
+            default -> { burstLeft = 0; want = pressed; }
+        }
+        if (burstLeft > 0 && (ammo <= 0 || GunData.isReloading(gun))) {
+            burstLeft = 0;
+            want = false;
+        }
+        if (want && !player.getCooldowns().isOnCooldown(gun.getItem())) {
+            Network.sendToServer(GunActionPacket.FIRE);
+            if (burstLeft > 0) burstLeft--;
+        }
     }
 
     @SubscribeEvent
@@ -123,6 +147,7 @@ public final class ClientEvents {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player != null && mc.player.getMainHandItem().getItem() instanceof GunItem
                 && (event.isAttack() || event.isUseItem())) {
+            if (event.isAttack()) attackClicks = Math.min(attackClicks + 1, 4);
             event.setSwingHand(false);
             event.setCanceled(true);
         }
@@ -154,7 +179,7 @@ public final class ClientEvents {
         pose.popPose();
         g.drawString(font, c, baseX - font.width(c), baseY + 8, 0xAAAAAA, true);
 
-        String info = (mag == Mag.EXTENDED ? "EXT MAG" : mag == Mag.DRUM ? "DRUM MAG" : "STD MAG")
+        String info = gi.def().mode(gun).label + "  \u2022  " + (mag == Mag.EXTENDED ? "EXT MAG" : mag == Mag.DRUM ? "DRUM MAG" : "STD MAG")
                 + (GunAttachments.suppressed(gun) ? "  \u2022  SUPPRESSED" : "");
         g.drawString(font, info, baseX - font.width(info), baseY - 11, 0xE6C84A, true);
 
