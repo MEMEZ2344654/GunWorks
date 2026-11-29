@@ -16,7 +16,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ComputeFovModifierEvent;
 import net.minecraftforge.client.event.InputEvent;
+import net.minecraftforge.client.event.MovementInputUpdateEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -28,6 +30,17 @@ public final class ClientEvents {
     private static float recoil, prevRecoil;
     private static int lastAmmo = -1;
     private static boolean wasDown;
+    private static float aimProgress, prevAimProgress, lastZoom = 1f;
+    private static boolean aiming, aimSent;
+
+    private static final float AIM_STEP = 0.2f;
+    private static final float AIM_MOVE_SCALE = 0.6f;
+
+    private static float ease(float t) { return t * t * (3f - 2f * t); }
+
+    public static float aim(float partialTick) { return ease(Mth.lerp(partialTick, prevAimProgress, aimProgress)); }
+
+    public static boolean isAiming() { return aiming; }
 
     public static float recoil(float partialTick) { return Mth.lerp(partialTick, prevRecoil, recoil); }
 
@@ -46,11 +59,36 @@ public final class ClientEvents {
 
         prevRecoil = recoil;
         recoil *= 0.55f;
+        prevAimProgress = aimProgress;
 
-        if (player == null) { lastAmmo = -1; wasDown = false; return; }
+        if (player == null) {
+            lastAmmo = -1;
+            wasDown = false;
+            aiming = false;
+            aimSent = false;
+            aimProgress = 0f;
+            prevAimProgress = 0f;
+            return;
+        }
+
         ItemStack gun = player.getMainHandItem();
-        if (!(gun.getItem() instanceof GunItem gi)) { lastAmmo = -1; wasDown = false; return; }
+        boolean holding = gun.getItem() instanceof GunItem;
+        boolean wantAim = holding
+                && mc.screen == null
+                && mc.mouseHandler.isMouseGrabbed()
+                && mc.options.keyUse.isDown()
+                && !GunData.isReloading(gun)
+                && !player.isSpectator()
+                && player.isAlive();
+        if (holding) lastZoom = ((GunItem) gun.getItem()).def().aimZoom;
+        aiming = wantAim;
+        aimProgress = Mth.clamp(aimProgress + (wantAim ? AIM_STEP : -AIM_STEP), 0f, 1f);
+        if (wantAim != aimSent) {
+            Network.sendToServer(wantAim ? GunActionPacket.AIM_ON : GunActionPacket.AIM_OFF);
+            aimSent = wantAim;
+        }
 
+        if (!(gun.getItem() instanceof GunItem gi)) { lastAmmo = -1; wasDown = false; return; }
 
         int ammo = GunData.getAmmo(gun);
         if (lastAmmo >= 0 && ammo < lastAmmo) recoil = 1f;
@@ -68,9 +106,23 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onFov(ComputeFovModifierEvent event) {
+        if (event.getPlayer() != Minecraft.getInstance().player || aimProgress <= 0f) return;
+        event.setNewFovModifier(event.getNewFovModifier() * Mth.lerp(ease(aimProgress), 1f, 1f / lastZoom));
+    }
+
+    @SubscribeEvent
+    public static void onMove(MovementInputUpdateEvent event) {
+        if (!aiming || event.getEntity() != Minecraft.getInstance().player) return;
+        event.getInput().leftImpulse *= AIM_MOVE_SCALE;
+        event.getInput().forwardImpulse *= AIM_MOVE_SCALE;
+    }
+
+    @SubscribeEvent
     public static void onInteraction(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player != null && mc.player.getMainHandItem().getItem() instanceof GunItem && event.isAttack()) {
+        if (mc.player != null && mc.player.getMainHandItem().getItem() instanceof GunItem
+                && (event.isAttack() || event.isUseItem())) {
             event.setSwingHand(false);
             event.setCanceled(true);
         }

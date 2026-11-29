@@ -6,11 +6,10 @@ import net.minecraftforge.network.ChannelBuilder;
 import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.SimpleChannel;
 
-/** The one network channel: the client tells the server "fire", "reload" or "open attachments". */
 public final class Network {
     private Network() {}
 
-    private static final int VERSION = 1;
+    private static final int VERSION = 2;
     public static final SimpleChannel CHANNEL = ChannelBuilder
             .named(ResourceLocation.fromNamespaceAndPath(Gunworks.MOD_ID, "main"))
             .networkProtocolVersion(VERSION)
@@ -25,7 +24,6 @@ public final class Network {
                 .add();
     }
 
-    /** Call from client code. */
     public static void sendToServer(int action) {
         CHANNEL.send(new GunActionPacket(action), PacketDistributor.SERVER.noArg());
     }

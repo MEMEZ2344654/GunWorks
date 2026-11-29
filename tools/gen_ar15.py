@@ -130,13 +130,13 @@ def sights():
     e = []
     e.append(el("fs_base", 336, 366, 30, 33, -10.5, 10.5, "black"))
     e.append(el("fs_tower", 343, 357, 33, 47, -5, 5, "black"))
-    e += sym("fs_ear", 343, 357, 33, 53, 5, 8, "black")
-    e.append(el("fs_post", 348.8, 351.2, 33, 58, -0.9, 0.9, "bright"))
+    e += sym("fs_ear", 343, 357, 33, 51, 5, 8, "black")
+    e.append(el("fs_post", 348.8, 351.2, 33, 55.5, -0.9, 0.9, "bright"))
     e.append(el("rs_base", 574, 604, 30, 34, -11.5, 11.5, "black"))
-    e += sym("rs_wing", 578, 590, 34, 44, 8, 11.5, "black")
-    e.append(el("rs_ring_top", 580, 590, 46.5, 51, -8, 8, "black"))
-    e.append(el("rs_ring_bot", 580, 590, 35, 39.5, -8, 8, "black"))
-    e += sym("rs_ring_side", 580, 590, 39.5, 46.5, 3.5, 8, "black")
+    e += sym("rs_wing", 578, 590, 34, 59.5, 8, 11.5, "black")
+    e.append(el("rs_ring_top", 580, 590, 59.5, 63, -8, 8, "black"))
+    e.append(el("rs_ring_bot", 580, 590, 47, 50.5, -8, 8, "black"))
+    e += sym("rs_ring_side", 580, 590, 50.5, 59.5, 4.5, 8, "black")
     return e
 
 

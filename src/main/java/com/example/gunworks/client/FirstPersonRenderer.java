@@ -1,5 +1,6 @@
 package com.example.gunworks.client;
 
+import com.example.gunworks.GunDef;
 import com.example.gunworks.GunItem;
 import com.example.gunworks.Gunworks;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -17,10 +18,6 @@ import net.minecraftforge.client.event.RenderHandEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * Draws the gun in first person together with your real arms (your skin), with recoil and a reload animation.
- * Positions are tweakable live with /gunhand (see HandTuning).
- */
 @Mod.EventBusSubscriber(modid = Gunworks.MOD_ID, value = Dist.CLIENT)
 public final class FirstPersonRenderer {
     private FirstPersonRenderer() {}
@@ -34,27 +31,36 @@ public final class FirstPersonRenderer {
         LocalPlayer player = mc.player;
         if (player == null || mc.level == null) return;
 
-        event.setCanceled(true);     // we draw the hand + item ourselves
+        event.setCanceled(true);
 
         PoseStack pose = event.getPoseStack();
         MultiBufferSource buf = event.getMultiBufferSource();
         int light = event.getPackedLight();
         float pt = event.getPartialTick();
         float equip = event.getEquipProgress();
-        float kick = ClientEvents.recoil(pt);
+        GunDef def = ((GunItem) stack.getItem()).def();
+        float aim = ClientEvents.aim(pt);
+        float kick = ClientEvents.recoil(pt) * (1f - 0.6f * aim);
         float rel = ClientEvents.reloadProgress(stack, mc.level.getGameTime(), pt);
-        float rs = rel >= 0 ? (float) Math.sin(rel * Math.PI) : 0f;      // 0 -> 1 -> 0 over the reload
+        float rs = rel >= 0 ? (float) Math.sin(rel * Math.PI) : 0f;
 
         pose.pushPose();
 
-        // whole weapon (gun + both hands) moves together: lowering on equip, kick on shot, tilt on reload
+        if (aim > 0f) {
+            pose.translate(aim * (def.aimX + HandTuning.get("aimx")),
+                           aim * (def.aimY + HandTuning.get("aimy")),
+                           aim * (def.aimZ + HandTuning.get("aimz")));
+            pose.translate(0f, 0f, -def.aimDist);
+            pose.mulPose(Axis.YP.rotationDegrees(aim * def.aimYaw));
+            pose.translate(0f, 0f, def.aimDist);
+        }
+
         pose.translate(0f, -0.6f * equip - 0.30f * rs, 0.06f * kick + 0.10f * rs);
         pose.translate(0.45f, -0.5f, -0.7f);
         pose.mulPose(Axis.XP.rotationDegrees(-3.5f * kick + 22f * rs));
         pose.mulPose(Axis.ZP.rotationDegrees(-8f * rs));
         pose.translate(-0.45f, 0.5f, 0.7f);
 
-        // ---- the gun
         pose.pushPose();
         pose.translate(0.56f + HandTuning.get("gunx"), -0.52f + HandTuning.get("guny"), -0.72f + HandTuning.get("gunz"));
         pose.mulPose(Axis.YP.rotationDegrees(HandTuning.get("gunyaw")));
@@ -66,7 +72,6 @@ public final class FirstPersonRenderer {
                 OverlayTexture.NO_OVERLAY, player.getId() + ctx.ordinal());
         pose.popPose();
 
-        // ---- hands
         renderArm(pose, buf, light, player, 1f, HandTuning.get("rx"), HandTuning.get("ry"), HandTuning.get("rz"));
         if (HandTuning.get("left") > 0.5f)
             renderArm(pose, buf, light, player, -1f, HandTuning.get("lx"), HandTuning.get("ly"), HandTuning.get("lz"));
@@ -74,7 +79,6 @@ public final class FirstPersonRenderer {
         pose.popPose();
     }
 
-    /** Same arm placement vanilla uses for an empty hand (f = 1 right, -1 left), plus an offset. */
     private static void renderArm(PoseStack pose, MultiBufferSource buf, int light, LocalPlayer p,
                                   float f, float ox, float oy, float oz) {
         PlayerRenderer r = (PlayerRenderer) Minecraft.getInstance().getEntityRenderDispatcher().getRenderer(p);

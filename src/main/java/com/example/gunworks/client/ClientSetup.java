@@ -8,6 +8,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.gui.overlay.ForgeLayeredDraw;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -34,5 +35,6 @@ public class ClientSetup {
     @SubscribeEvent
     public static void onGuiLayers(AddGuiOverlayLayersEvent event) {
         event.getLayeredDraw().add(ResourceLocation.fromNamespaceAndPath(Gunworks.MOD_ID, "ammo_hud"), ClientEvents::renderHud);
+        event.getLayeredDraw().addConditionTo(ForgeLayeredDraw.PRE_SLEEP_STACK, ForgeLayeredDraw.CROSSHAIR, () -> !ClientEvents.isAiming());
     }
 }

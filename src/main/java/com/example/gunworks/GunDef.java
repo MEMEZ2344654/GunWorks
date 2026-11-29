@@ -4,21 +4,17 @@ import com.example.gunworks.GunAttachments.Mag;
 import net.minecraft.world.item.Item;
 import net.minecraftforge.registries.RegistryObject;
 
-/**
- * Everything that makes one gun different from another. To add a gun: make a GunDef in Guns.java,
- * add its models (see README) and it gets ammo, reloading, shooting and the attachment screen for free.
- *
- * Item ids are derived from the id:  <id>, <id>_suppressor, <id>_extended_mag, <id>_drum_mag
- */
 public final class GunDef {
     public final String id;
-    public final float damage;          // per bullet (2 = 1 heart)
-    public final int fireInterval;      // ticks between shots (20 ticks = 1 second)
-    public final boolean automatic;     // true = hold to fire, false = one shot per click
-    public final float spread;          // 0 = laser, 0.03 = fairly loose
-    public final double range;          // blocks
-    private final int[] magSize;        // indexed by Mag: standard, extended, drum
-    private final int[] reloadTicks;    // indexed by Mag
+    public final float damage;
+    public final int fireInterval;
+    public final boolean automatic;
+    public final float spread;
+    public final double range;
+    private final int[] magSize;
+    private final int[] reloadTicks;
+
+    public float aimX, aimY, aimZ, aimYaw = -10f, aimDist = 0.3f, aimZoom = 1.2f, aimSpread = 0.4f;
 
     public final RegistryObject<Item> ammo, gun, suppressor, extMag, drumMag;
 
@@ -37,6 +33,17 @@ public final class GunDef {
         this.suppressor = ModItems.ITEMS.register(id + "_suppressor",   () -> new Item(new Item.Properties().stacksTo(16)));
         this.extMag     = ModItems.ITEMS.register(id + "_extended_mag", () -> new Item(new Item.Properties().stacksTo(16)));
         this.drumMag    = ModItems.ITEMS.register(id + "_drum_mag",     () -> new Item(new Item.Properties().stacksTo(16)));
+    }
+
+    public GunDef aim(float x, float y, float z, float yaw, float dist, float zoom, float spreadMul) {
+        this.aimX = x;
+        this.aimY = y;
+        this.aimZ = z;
+        this.aimYaw = yaw;
+        this.aimDist = dist;
+        this.aimZoom = zoom;
+        this.aimSpread = spreadMul;
+        return this;
     }
 
     public int magSize(Mag m)     { return magSize[m.ordinal()]; }

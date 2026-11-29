@@ -2,6 +2,9 @@ package com.example.gunworks;
 
 import com.example.gunworks.GunAttachments.Mag;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -21,10 +24,25 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 
-/** Server-side gun behaviour: shooting (instant-hit rays) and reloading. */
+@Mod.EventBusSubscriber(modid = Gunworks.MOD_ID)
 public final class GunLogic {
     private GunLogic() {}
+
+    private static final Set<UUID> AIMING = ConcurrentHashMap.newKeySet();
+
+    public static void setAiming(ServerPlayer sp, boolean on) {
+        if (on) AIMING.add(sp.getUUID());
+        else AIMING.remove(sp.getUUID());
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        AIMING.remove(event.getEntity().getUUID());
+    }
 
     private static void sound(ServerLevel level, ServerPlayer p, SoundEvent s, float vol, float pitch) {
         level.playSound(null, p.getX(), p.getY(), p.getZ(), s, SoundSource.PLAYERS, vol, pitch);
@@ -38,7 +56,7 @@ public final class GunLogic {
 
         ServerLevel level = sp.serverLevel();
         int ammo = GunData.getAmmo(gun);
-        if (ammo <= 0) {                                   // dry fire: click, then reload by itself if you have ammo
+        if (ammo <= 0) {
             sound(level, sp, SoundEvents.DISPENSER_FAIL, 0.7f, 1.7f);
             sp.getCooldowns().addCooldown(gun.getItem(), 10);
             startReload(sp);
@@ -48,11 +66,11 @@ public final class GunLogic {
         sp.getCooldowns().addCooldown(gun.getItem(), def.fireInterval);
         boolean suppressed = GunAttachments.suppressed(gun);
 
-        // ---- the bullet: an instant ray from your eyes, stopped by blocks
         Vec3 eye = sp.getEyePosition();
         Vec3 look = sp.getLookAngle();
         float spread = def.spread
                 * (sp.isShiftKeyDown() ? 0.5f : 1.0f)
+                * (AIMING.contains(sp.getUUID()) ? def.aimSpread : 1.0f)
                 * (sp.getDeltaMovement().horizontalDistanceSqr() > 0.003 ? 1.6f : 1.0f);
         RandomSource r = sp.getRandom();
         Vec3 dir = look.add((r.nextDouble() - 0.5) * 2 * spread,
@@ -68,11 +86,10 @@ public final class GunLogic {
 
         if (eh != null) {
             Entity target = eh.getEntity();
-            if (target instanceof LivingEntity le) le.invulnerableTime = 0;   // so rapid hits all count
+            if (target instanceof LivingEntity le) le.invulnerableTime = 0;
             target.hurt(level.damageSources().playerAttack(sp), def.damage);
         }
 
-        // ---- effects
         double dist = eye.distanceTo(hit);
         for (double d = 3; d < Math.min(dist, 48); d += 3) {
             Vec3 p = eye.add(dir.scale(d));
@@ -90,8 +107,6 @@ public final class GunLogic {
             level.sendParticles(ParticleTypes.SMOKE, muzzle.x, muzzle.y, muzzle.z, 2, 0.04, 0.04, 0.04, 0.01);
         }
     }
-
-    // ------------------------------------------------------------------ reloading
 
     private static int countAmmo(ServerPlayer sp, GunDef def) {
         Inventory inv = sp.getInventory();

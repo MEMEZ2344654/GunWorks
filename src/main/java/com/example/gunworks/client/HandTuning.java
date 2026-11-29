@@ -11,22 +11,14 @@ import net.minecraftforge.client.event.RegisterClientCommandsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/**
- * Live tuning for how the gun and your hands sit on screen - no rebuild needed.
- *   /gunhand show                  prints every value
- *   /gunhand set <name> <value>    changes one (try it while holding the gun)
- *   /gunhand reset                 back to the defaults
- * Send the numbers from /gunhand show and they can be made the permanent defaults.
- */
 @Mod.EventBusSubscriber(modid = Gunworks.MOD_ID, value = Dist.CLIENT)
 public final class HandTuning {
     private HandTuning() {}
 
-    // gun position/rotation/size, right hand offset, left hand on/off + offset   (units = blocks, degrees)
     public static final String[] NAMES = {"gunx", "guny", "gunz", "gunyaw", "gunpitch", "gunscale",
-                                          "rx", "ry", "rz", "left", "lx", "ly", "lz"};
+                                          "rx", "ry", "rz", "left", "lx", "ly", "lz", "aimx", "aimy", "aimz"};
     private static final float[] DEFAULTS = {0f, 0f, 0f, 0f, 0f, 1f,
-                                             0f, 0f, 0f, 1f, 0.95f, 0.12f, -0.20f};
+                                             0f, 0f, 0f, 1f, 0.95f, 0.12f, -0.20f, 0f, 0f, 0f};
     public static final float[] V = DEFAULTS.clone();
 
     public static float get(String name) {
