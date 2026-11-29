@@ -1,7 +1,7 @@
 # Gunworks (Forge 1.21.1)
 
 A small gun mod: shooting, reloading, aiming down sights, ammo, and a 3D attachment screen.
-Ships with two guns, the **MAC-10** (automatic SMG, 9mm) and the **AR-15** (semi-auto rifle, 5.56mm).
+Ships with three guns: the **MAC-10** (SMG, 9mm), the **AR-15** (carbine, 5.56mm) and the **M16** (A2-style rifle with carry handle, 5.56mm).
 
 ## Getting the jar
 Push this folder to GitHub (main branch). The **Actions** tab builds it; download **mac10-mod-jar** from the finished run
@@ -13,15 +13,20 @@ The **Gunworks** creative tab has both guns (with a full mag), every attachment,
 
 | Action | How |
 |---|---|
-| Shoot | Hold **left click** (AR-15: one shot per click) |
+| Shoot | **Left click** (hold for full-auto, click for semi, one click = one burst) |
+| Change fire mode | **V** (guns with more than one mode) |
 | Aim down sights | Hold **right click** |
 | Reload | **R** (uses ammo from your inventory; creative = free) |
 | Attachments screen | **Z** (rebind in Controls -> Gunworks) |
 
-| Gun | Ammo | Fire | Damage | Mags (std / ext / drum) |
+| Gun | Ammo | Fire modes (first = default) | Damage | Mags (std / ext / drum) |
 |---|---|---|---|---|
-| MAC-10 | 9mm Rounds | automatic | 2.5 | 30 / 50 / 90 |
-| AR-15 | 5.56mm Rounds | semi-auto | 4.0 | 30 / 40 / 60 |
+| MAC-10 | 9mm Rounds | AUTO | 2.5 | 30 / 50 / 90 |
+| AR-15 | 5.56mm Rounds | AUTO, SEMI | 4.0 | 30 / 40 / 60 |
+| M16 | 5.56mm Rounds | AUTO, BURST (3), SEMI | 4.5 | 30 / 40 / 60 |
+
+The current fire mode shows on the ammo HUD and in the tooltip. SEMI and BURST read every click (even very fast ones),
+so quick clicking never drops shots. Drum magazines are modelled with the drum lying flat under the gun.
 
 An empty gun + left click starts a reload by itself. Switching away mid-reload cancels it.
 
@@ -50,7 +55,7 @@ The AR-15 is much longer than the MAC-10, so its left hand usually needs `lz` ad
 When it looks right, run `/gunhand show` and bake the numbers into the defaults.
 
 ## Adding another gun
-1. In `Guns.java` add a `GunDef` (damage, fire rate, mag sizes, ammo...) and add it to `ALL`.
+1. In `Guns.java` add a `GunDef` (damage, fire rate, mag sizes, ammo...) and add it to `ALL`. Chain `.modes(FireMode.AUTO, FireMode.SEMI, ...)` for a fire-mode selector (the first mode is the default).
    Its items register automatically: `<id>`, `<id>_suppressor`, `<id>_extended_mag`, `<id>_drum_mag`.
 2. Chain `.aim(x, y, z, yaw, dist, zoom, spreadMul)` onto the `GunDef` to set up aiming:
    - `x y z`: how far (in blocks) the whole weapon slides so the sight sits in front of your eye
@@ -69,7 +74,7 @@ When it looks right, run `/gunhand show` and bake the numbers into the defaults.
 ## Project layout
     src/main/java/com/example/gunworks
         Gunworks, ModItems, ModTabs, ModMenus   registration
-        Guns, GunDef                            gun definitions (stats + aim setup)
+        Guns, GunDef, FireMode                  gun definitions (stats, aim setup, fire modes)
         GunItem, GunData, GunAttachments        the item, per-gun state, attachment state
         GunLogic, GunActionPacket, Network      server-side shooting/reloading/aim state, client -> server actions
         AttachmentMenu                          attachment slots (server side)
@@ -79,10 +84,11 @@ When it looks right, run `/gunhand show` and bake the numbers into the defaults.
         client/ClientSetup                      keybinds, HUD layer, crosshair hiding
         client/AttachmentScreen                 3D attachment screen
     src/main/resources/assets/gunworks          models, textures, lang
-    tools/gen_ar15.py                           regenerates the AR-15 models and textures (needs Python, Pillow, numpy)
+    tools/gen_guns.py                           regenerates the AR-15 and M16 models and the shared texture (needs Python, Pillow, numpy)
 
 ## Notes
 - Sounds are vanilla placeholders. Shooting is instant-hit (no bullet drop).
 - The aim state is trusted from the client (it only affects spread), like crouching would be.
 - Mod id is `gunworks` (Gunworks.java, mods.toml, settings.gradle, build.gradle, assets/gunworks).
-- The AR-15 models use a 128x128 palette texture; run `python tools/gen_ar15.py` from the repo root to regenerate them.
+- The AR-15 and M16 models share a 256x256 palette texture (`ar15.png`); run `python tools/gen_guns.py` from the repo root to regenerate them.
+- The MAC-10 models were drawn by hand in Blockbench, so edit them there, not with the script.
