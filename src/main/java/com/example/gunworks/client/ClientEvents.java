@@ -8,6 +8,7 @@ import com.example.gunworks.GunItem;
 import com.example.gunworks.Gunworks;
 import com.example.gunworks.Network;
 import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -16,12 +17,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.InputEvent;
-import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-/** Client-side gun controls (fire / reload / attachments keys), recoil tracking and the ammo HUD. */
 @Mod.EventBusSubscriber(modid = Gunworks.MOD_ID, value = Dist.CLIENT)
 public final class ClientEvents {
     private ClientEvents() {}
@@ -30,10 +29,8 @@ public final class ClientEvents {
     private static int lastAmmo = -1;
     private static boolean wasDown;
 
-    /** 0..1, how much the gun is kicked back right now (for the hand animation). */
     public static float recoil(float partialTick) { return Mth.lerp(partialTick, prevRecoil, recoil); }
 
-    /** -1 when not reloading, otherwise 0..1 progress. */
     public static float reloadProgress(ItemStack gun, long gameTime, float partialTick) {
         long end = GunData.reloadEnd(gun);
         int len = GunData.reloadLen(gun);
@@ -54,7 +51,7 @@ public final class ClientEvents {
         ItemStack gun = player.getMainHandItem();
         if (!(gun.getItem() instanceof GunItem gi)) { lastAmmo = -1; wasDown = false; return; }
 
-        // a drop in ammo means the server fired a shot -> kick the gun
+
         int ammo = GunData.getAmmo(gun);
         if (lastAmmo >= 0 && ammo < lastAmmo) recoil = 1f;
         lastAmmo = ammo;
@@ -70,7 +67,6 @@ public final class ClientEvents {
         if (want && !player.getCooldowns().isOnCooldown(gun.getItem())) Network.sendToServer(GunActionPacket.FIRE);
     }
 
-    /** Left click shoots with a gun - it must not also punch or swing. */
     @SubscribeEvent
     public static void onInteraction(InputEvent.InteractionKeyMappingTriggered event) {
         Minecraft mc = Minecraft.getInstance();
@@ -80,14 +76,12 @@ public final class ClientEvents {
         }
     }
 
-    @SubscribeEvent
-    public static void onHud(RenderGuiEvent.Post event) {
+    public static void renderHud(GuiGraphics g, DeltaTracker delta) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui || mc.screen != null) return;
         ItemStack gun = mc.player.getMainHandItem();
         if (!(gun.getItem() instanceof GunItem gi)) return;
 
-        GuiGraphics g = event.getGuiGraphics();
         Font font = mc.font;
         int w = g.guiWidth(), h = g.guiHeight();
 
