@@ -17,12 +17,13 @@ public class ModTabs {
                     .icon(() -> Guns.MAC10.gun.get().getDefaultInstance())
                     .displayItems((params, output) -> {
                         for (GunDef def : Guns.ALL) {
-                            output.accept(def.gun.get().getDefaultInstance());   // comes with a full mag
+                            output.accept(def.gun.get().getDefaultInstance());
                             output.accept(def.suppressor.get());
                             output.accept(def.extMag.get());
                             output.accept(def.drumMag.get());
                         }
                         output.accept(ModItems.AMMO_9MM.get());
+                        output.accept(ModItems.AMMO_556.get());
                     })
                     .build());
 }
