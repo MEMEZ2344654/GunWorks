@@ -91,15 +91,15 @@ def cylz(name, u0, u1, r, mat, cy=0.0, cx=0.0, wide_faces=None, rib=False):
     ]
 
 
-def cylv(name, uc, h0, h1, r, xc, mat, faces=None):
+def cylx(name, uc, hc, r, x0, x1, mat, faces=None):
     s = 0.383 * r
     l = 0.924 * r
-    o = [X(xc), Y((h0 + h1) / 2), Z(uc)]
+    o = [X((x0 + x1) / 2), Y(hc), Z(uc)]
     return [
-        el(name + "_a", uc - s, uc + s, h0, h1, xc - l, xc + l, mat, faces),
-        el(name + "_b", uc - l, uc + l, h0, h1, xc - s, xc + s, mat, faces),
-        el(name + "_p", uc - s, uc + s, h0, h1, xc - l, xc + l, mat, faces, rot=(45, "y", o)),
-        el(name + "_m", uc - s, uc + s, h0, h1, xc - l, xc + l, mat, faces, rot=(-45, "y", o)),
+        el(name + "_t", uc - s, uc + s, hc - l, hc + l, x0, x1, mat, faces),
+        el(name + "_w", uc - l, uc + l, hc - s, hc + s, x0, x1, mat, faces),
+        el(name + "_p", uc - s, uc + s, hc - l, hc + l, x0, x1, mat, faces, rot=(45, "x", o)),
+        el(name + "_m", uc - s, uc + s, hc - l, hc + l, x0, x1, mat, faces, rot=(-45, "x", o)),
     ]
 
 
@@ -256,15 +256,19 @@ def mag_ext():
 
 def mag_drum():
     e = []
-    e.append(el("drum_neck", 484, 526, -118, -50, -11.25, 11.25, "poly", {"east": "magrib", "west": "magrib"}))
-    lobes = (478, 534)
-    for i, u in enumerate(lobes):
-        e += cylv("drum_lobe%d" % i, u, -165, -105, 36, 0, "poly")
-    e.append(el("drum_mid", 478, 534, -165, -105, -33, 33, "poly"))
-    for i, u in enumerate(lobes):
-        e += cylv("drum_top%d" % i, u, -106.5, -103.5, 26, 0, "steel")
-        e += cylv("drum_bot%d" % i, u, -166.5, -163.5, 26, 0, "steel")
-    e.append(el("drum_cap", 470, 542, -168.5, -166, -20, 20, "black"))
+    e.append(el("drum_neck", 484, 526, -122, -50, -11.25, 11.25, "poly", {"east": "magrib", "west": "magrib"}))
+    e.append(el("drum_neck_band", 480, 530, -88, -76, -13, 13, "black"))
+    e.append(el("drum_hub", 466, 544, -203, -104, -12, 12, "poly"))
+    for side, name in ((-1, "l"), (1, "r")):
+        x0, x1 = (12, 60) if side > 0 else (-60, -12)
+        e += cylx("drum_" + name, 505, -150, 47.5, x0, x1, "poly")
+        xo0, xo1 = (60, 61.8) if side > 0 else (-61.8, -60)
+        e += cylx("drum_face_" + name, 505, -150, 38, xo0, xo1, "steel")
+        xb0, xb1 = (61.8, 63.4) if side > 0 else (-63.4, -61.8)
+        e += cylx("drum_button_" + name, 505, -150, 7, xb0, xb1, "black")
+        xr0, xr1 = (60, 62.6) if side > 0 else (-62.6, -60)
+        e += cylx("drum_ring_" + name, 505, -150, 44, xr0, xr1, "black")
+    e.append(el("drum_cap", 466, 544, -207, -203, -62, 62, "black"))
     return e
 
 
