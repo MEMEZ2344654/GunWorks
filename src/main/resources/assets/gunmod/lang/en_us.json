@@ -1,8 +1,0 @@
-{
-  "item.gunmod.mac10": "MAC-10",
-  "item.gunmod.mac10_suppressor": "MAC-10 Suppressor",
-  "item.gunmod.mac10_extended_mag": "MAC-10 Extended Magazine",
-  "item.gunmod.mac10_drum_mag": "MAC-10 Drum Magazine",
-  "itemGroup.gunmod": "MAC-10 Mod",
-  "gui.gunmod.attachments": "Attachments"
-}
