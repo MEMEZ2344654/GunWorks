@@ -1,0 +1,32 @@
+package com.example.gunworks.client;
+
+import com.example.gunworks.Gunworks;
+import com.example.gunworks.ModMenus;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
+import org.lwjgl.glfw.GLFW;
+
+/** Client-only, mod-bus setup: the attachment screen and the keybinds. */
+@Mod.EventBusSubscriber(modid = Gunworks.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public class ClientSetup {
+    public static final KeyMapping RELOAD =
+            new KeyMapping("key.gunworks.reload", GLFW.GLFW_KEY_R, "key.categories.gunworks");
+    public static final KeyMapping ATTACHMENTS =
+            new KeyMapping("key.gunworks.attachments", GLFW.GLFW_KEY_Z, "key.categories.gunworks");
+
+    @SubscribeEvent
+    public static void onClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> MenuScreens.register(ModMenus.ATTACHMENT.get(), AttachmentScreen::new));
+    }
+
+    @SubscribeEvent
+    public static void onKeys(RegisterKeyMappingsEvent event) {
+        event.register(RELOAD);
+        event.register(ATTACHMENTS);
+    }
+}

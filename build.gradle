@@ -10,7 +10,7 @@ plugins {
 }
 
 version = '1.0.0'
-group = 'com.example.gunmod'
+group = 'com.example.gunworks'
 
 // Mojang ships Java 21 to end users in 1.20.5+, so your mod should target Java 21.
 java.toolchain.languageVersion = JavaLanguageVersion.of(21)
@@ -25,7 +25,7 @@ minecraft {
         configureEach {
             workingDir = layout.projectDirectory.dir('run')
 
-            systemProperty 'forge.enabledGameTestNamespaces', 'gunmod'
+            systemProperty 'forge.enabledGameTestNamespaces', 'gunworks'
         }
 
         register('client')
@@ -39,7 +39,7 @@ minecraft {
         register('data') {
             workingDir = layout.projectDirectory.dir('run-data')
 
-            args '--mod', 'gunmod', '--all', '--output', layout.projectDirectory.dir('src/generated/resources'), '--existing', layout.projectDirectory.dir('src/main/resources')
+            args '--mod', 'gunworks', '--all', '--output', layout.projectDirectory.dir('src/generated/resources'), '--existing', layout.projectDirectory.dir('src/main/resources')
         }
     }
 }
