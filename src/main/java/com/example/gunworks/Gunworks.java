@@ -6,11 +6,11 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 
 @Mod(Gunworks.MOD_ID)
 public class Gunworks {
-    public static final String MOD_ID = "gunworks";   // must match assets/gunworks and mods.toml
+    public static final String MOD_ID = "gunworks";
 
-    public Gunworks() {
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        Guns.init();                       // defines every gun (registers its items) before the registry is hooked up
+    public Gunworks(FMLJavaModLoadingContext context) {
+        IEventBus bus = context.getModEventBus();
+        Guns.init();
         ModItems.ITEMS.register(bus);
         ModMenus.MENUS.register(bus);
         ModTabs.TABS.register(bus);
