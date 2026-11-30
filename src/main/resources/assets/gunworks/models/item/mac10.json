@@ -4623,6 +4623,114 @@
     "custom_model_data": 5
    },
    "model": "gunworks:item/mac10_supp_drum"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 6
+   },
+   "model": "gunworks:item/mac10_red"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 7
+   },
+   "model": "gunworks:item/mac10_ext_red"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 8
+   },
+   "model": "gunworks:item/mac10_drum_red"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 9
+   },
+   "model": "gunworks:item/mac10_supp_red"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 10
+   },
+   "model": "gunworks:item/mac10_supp_ext_red"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 11
+   },
+   "model": "gunworks:item/mac10_supp_drum_red"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 12
+   },
+   "model": "gunworks:item/mac10_s4"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 13
+   },
+   "model": "gunworks:item/mac10_ext_s4"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 14
+   },
+   "model": "gunworks:item/mac10_drum_s4"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 15
+   },
+   "model": "gunworks:item/mac10_supp_s4"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 16
+   },
+   "model": "gunworks:item/mac10_supp_ext_s4"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 17
+   },
+   "model": "gunworks:item/mac10_supp_drum_s4"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 18
+   },
+   "model": "gunworks:item/mac10_s8"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 19
+   },
+   "model": "gunworks:item/mac10_ext_s8"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 20
+   },
+   "model": "gunworks:item/mac10_drum_s8"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 21
+   },
+   "model": "gunworks:item/mac10_supp_s8"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 22
+   },
+   "model": "gunworks:item/mac10_supp_ext_s8"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 23
+   },
+   "model": "gunworks:item/mac10_supp_drum_s8"
   }
  ]
 }
