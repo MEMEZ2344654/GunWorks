@@ -22,6 +22,9 @@ public class ModTabs {
                             output.accept(def.extMag.get());
                             output.accept(def.drumMag.get());
                         }
+                        output.accept(ModItems.RED_DOT_SIGHT.get());
+                        output.accept(ModItems.SCOPE_4X.get());
+                        output.accept(ModItems.SCOPE_8X.get());
                         output.accept(ModItems.AMMO_9MM.get());
                         output.accept(ModItems.AMMO_556.get());
                     })

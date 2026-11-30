@@ -1,7 +1,9 @@
 package com.example.gunworks.client;
 
 import com.example.gunworks.GunDef;
+import com.example.gunworks.GunAttachments;
 import com.example.gunworks.GunItem;
+import com.example.gunworks.Optic;
 import com.example.gunworks.Gunworks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -32,6 +34,7 @@ public final class FirstPersonRenderer {
         if (player == null || mc.level == null) return;
 
         event.setCanceled(true);
+        if (ClientEvents.weaponHidden(event.getPartialTick())) return;
 
         PoseStack pose = event.getPoseStack();
         MultiBufferSource buf = event.getMultiBufferSource();
@@ -40,6 +43,7 @@ public final class FirstPersonRenderer {
         float equip = event.getEquipProgress();
         GunDef def = ((GunItem) stack.getItem()).def();
         float aim = ClientEvents.aim(pt);
+        Optic optic = GunAttachments.optic(stack);
         float kick = ClientEvents.recoil(pt) * (1f - 0.6f * aim);
         float rel = ClientEvents.reloadProgress(stack, mc.level.getGameTime(), pt);
         float rs = rel >= 0 ? (float) Math.sin(rel * Math.PI) : 0f;
@@ -47,9 +51,9 @@ public final class FirstPersonRenderer {
         pose.pushPose();
 
         if (aim > 0f) {
-            pose.translate(aim * (def.aimX + HandTuning.get("aimx")),
-                           aim * (def.aimY + HandTuning.get("aimy")),
-                           aim * (def.aimZ + HandTuning.get("aimz")));
+            pose.translate(aim * (def.aimX(optic) + HandTuning.get("aimx")),
+                           aim * (def.aimY(optic) + HandTuning.get("aimy")),
+                           aim * (def.aimZ(optic) + HandTuning.get("aimz")));
             pose.translate(0f, 0f, -def.aimDist);
             pose.mulPose(Axis.YP.rotationDegrees(aim * def.aimYaw));
             pose.translate(0f, 0f, def.aimDist);

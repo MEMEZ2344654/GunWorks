@@ -4,19 +4,23 @@ import com.example.gunworks.FireMode;
 import com.example.gunworks.GunActionPacket;
 import com.example.gunworks.GunAttachments;
 import com.example.gunworks.GunAttachments.Mag;
+import com.example.gunworks.GunDef;
 import com.example.gunworks.GunData;
 import com.example.gunworks.GunItem;
 import com.example.gunworks.Gunworks;
 import com.example.gunworks.Network;
+import com.example.gunworks.Optic;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.OptionInstance;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.ComputeFovModifierEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.MovementInputUpdateEvent;
@@ -34,6 +38,8 @@ public final class ClientEvents {
     private static int attackClicks, burstLeft;
     private static float aimProgress, prevAimProgress, lastZoom = 1f;
     private static boolean aiming, aimSent;
+    private static Optic aimOptic = Optic.NONE;
+    private static Double savedSens;
 
     private static final float AIM_STEP = 0.2f;
     private static final float AIM_MOVE_SCALE = 0.6f;
@@ -42,7 +48,25 @@ public final class ClientEvents {
 
     public static float aim(float partialTick) { return ease(Mth.lerp(partialTick, prevAimProgress, aimProgress)); }
 
-    public static boolean isAiming() { return aiming; }
+    public static boolean isAiming() { return aiming || aimProgress > 0f; }
+
+    public static float overlayAlpha(float partialTick) {
+        if (!aimOptic.overlay) return 0f;
+        return Mth.clamp((aim(partialTick) - 0.75f) / 0.25f, 0f, 1f);
+    }
+
+    public static boolean weaponHidden(float partialTick) { return overlayAlpha(partialTick) > 0.5f; }
+
+    private static void updateSensitivity(Minecraft mc, boolean scoped) {
+        OptionInstance<Double> opt = mc.options.sensitivity();
+        if (scoped && savedSens == null) {
+            savedSens = opt.get();
+            opt.set(Math.max(0.0, savedSens / Math.sqrt(lastZoom)));
+        } else if (!scoped && savedSens != null) {
+            opt.set(savedSens);
+            savedSens = null;
+        }
+    }
 
     public static float recoil(float partialTick) { return Mth.lerp(partialTick, prevRecoil, recoil); }
 
@@ -66,6 +90,7 @@ public final class ClientEvents {
         attackClicks = 0;
 
         if (player == null) {
+            updateSensitivity(mc, false);
             burstLeft = 0;
             lastAmmo = -1;
             wasDown = false;
@@ -85,9 +110,14 @@ public final class ClientEvents {
                 && !GunData.isReloading(gun)
                 && !player.isSpectator()
                 && player.isAlive();
-        if (holding) lastZoom = ((GunItem) gun.getItem()).def().aimZoom;
+        if (holding) {
+            GunDef gd = ((GunItem) gun.getItem()).def();
+            aimOptic = GunAttachments.optic(gun);
+            lastZoom = aimOptic.zoom > 0f ? aimOptic.zoom : gd.aimZoom;
+        }
         aiming = wantAim;
         aimProgress = Mth.clamp(aimProgress + (wantAim ? AIM_STEP : -AIM_STEP), 0f, 1f);
+        updateSensitivity(mc, holding && aimOptic.overlay && aimProgress > 0.5f);
         if (wantAim != aimSent) {
             Network.sendToServer(wantAim ? GunActionPacket.AIM_ON : GunActionPacket.AIM_OFF);
             aimSent = wantAim;
@@ -136,6 +166,11 @@ public final class ClientEvents {
     }
 
     @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        updateSensitivity(Minecraft.getInstance(), false);
+    }
+
+    @SubscribeEvent
     public static void onMove(MovementInputUpdateEvent event) {
         if (!aiming || event.getEntity() != Minecraft.getInstance().player) return;
         event.getInput().leftImpulse *= AIM_MOVE_SCALE;
@@ -162,6 +197,12 @@ public final class ClientEvents {
         Font font = mc.font;
         int w = g.guiWidth(), h = g.guiHeight();
 
+        float pt = delta.getGameTimeDeltaPartialTick(false);
+        float ov = overlayAlpha(pt);
+        float aimA = aim(pt);
+        if (ov > 0f) ScopeOverlay.draw(g, aimOptic, ov);
+        else if (!aimOptic.overlay && aimA > 0.05f) Reticle.draw(g, w / 2, h / 2, aimA);
+
         Mag mag = GunAttachments.mag(gun);
         int cap = gi.def().magSize(mag);
         int ammo = GunData.getAmmo(gun);
@@ -180,7 +221,8 @@ public final class ClientEvents {
         g.drawString(font, c, baseX - font.width(c), baseY + 8, 0xAAAAAA, true);
 
         String info = gi.def().mode(gun).label + "  \u2022  " + (mag == Mag.EXTENDED ? "EXT MAG" : mag == Mag.DRUM ? "DRUM MAG" : "STD MAG")
-                + (GunAttachments.suppressed(gun) ? "  \u2022  SUPPRESSED" : "");
+                + (GunAttachments.suppressed(gun) ? "  \u2022  SUPPRESSED" : "")
+                + (GunAttachments.optic(gun) != Optic.NONE ? "  \u2022  " + GunAttachments.optic(gun).label.toUpperCase() : "");
         g.drawString(font, info, baseX - font.width(info), baseY - 11, 0xE6C84A, true);
 
         if (reloading) {

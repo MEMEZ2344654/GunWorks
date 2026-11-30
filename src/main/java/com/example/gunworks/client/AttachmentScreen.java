@@ -9,13 +9,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
-/**
- * Attachment screen: a 3D preview of your gun you can spin with the mouse,
- * with the muzzle slot on the left and the magazine slot on the right.
- *   drag = rotate   scroll = zoom   right-click = reset view
- */
 public class AttachmentScreen extends AbstractContainerScreen<AttachmentMenu> {
-    // preview box (relative to the screen's top-left)
+
     private static final int PX1 = 30, PY1 = 18, PX2 = 200, PY2 = 112;
     private static final float DEFAULT_YAW = 30f, DEFAULT_PITCH = 0f, DEFAULT_ZOOM = 1f;
 
@@ -37,32 +32,29 @@ public class AttachmentScreen extends AbstractContainerScreen<AttachmentMenu> {
     protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
         int x = leftPos, y = topPos;
 
-        // main panel
         g.fill(x, y, x + imageWidth, y + imageHeight, 0xFF000000);
         g.fill(x + 1, y + 1, x + imageWidth - 1, y + imageHeight - 1, 0xFFFFFFFF);
         g.fill(x + 2, y + 2, x + imageWidth - 1, y + imageHeight - 1, 0xFF555555);
         g.fill(x + 2, y + 2, x + imageWidth - 2, y + imageHeight - 2, 0xFFC6C6C6);
 
-        // preview box
         g.fill(x + PX1 - 1, y + PY1 - 1, x + PX2 + 1, y + PY2 + 1, 0xFFE6C84A);
         g.fillGradient(x + PX1, y + PY1, x + PX2, y + PY2, 0xFF4A5E78, 0xFF27344A);
 
-        // slot boxes: attachments + inventory
         slotBox(g, x + AttachmentMenu.SUPP_X, y + AttachmentMenu.SUPP_Y);
         slotBox(g, x + AttachmentMenu.MAG_X,  y + AttachmentMenu.MAG_Y);
+        slotBox(g, x + AttachmentMenu.OPTIC_X, y + AttachmentMenu.OPTIC_Y);
         for (int r = 0; r < 3; r++)
             for (int c = 0; c < 9; c++)
                 slotBox(g, x + AttachmentMenu.INV_X + c * 18, y + AttachmentMenu.INV_Y + r * 18);
         for (int c = 0; c < 9; c++)
             slotBox(g, x + AttachmentMenu.INV_X + c * 18, y + AttachmentMenu.HOTBAR_Y);
 
-        // labels
         g.drawString(font, "Muzzle", x + 4, y + 50, 0x404040, false);
         g.drawString(font, "Mag", x + AttachmentMenu.MAG_X + 1, y + 50, 0x404040, false);
+        g.drawString(font, "Optic", x + 4, y + 92, 0x404040, false);
         String hint = "Drag: rotate   Scroll: zoom   R-click: reset";
         g.drawString(font, hint, x + (imageWidth - font.width(hint)) / 2, y + PY2 + 3, 0x555555, false);
 
-        // the gun, rotatable
         ItemStack gun = minecraft.player.getMainHandItem();
         if (!gun.isEmpty()) {
             g.enableScissor(x + PX1, y + PY1, x + PX2, y + PY2);
@@ -73,7 +65,7 @@ public class AttachmentScreen extends AbstractContainerScreen<AttachmentMenu> {
             pose.scale(s, s, s);
             pose.mulPose(Axis.XP.rotationDegrees(pitch));
             pose.mulPose(Axis.YP.rotationDegrees(yaw));
-            pose.translate(0f, 0f, -150f);          // cancels renderItem's own +150 so we spin around the gun's centre
+            pose.translate(0f, 0f, -150f);
             g.renderItem(gun, -8, -8);
             pose.popPose();
             g.disableScissor();

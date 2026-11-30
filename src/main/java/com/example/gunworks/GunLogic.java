@@ -70,7 +70,7 @@ public final class GunLogic {
         Vec3 look = sp.getLookAngle();
         float spread = def.spread
                 * (sp.isShiftKeyDown() ? 0.5f : 1.0f)
-                * (AIMING.contains(sp.getUUID()) ? def.aimSpread : 1.0f)
+                * (AIMING.contains(sp.getUUID()) ? def.aimSpread * (GunAttachments.optic(sp.getMainHandItem()).overlay ? 0.7f : 1.0f) : 1.0f)
                 * (sp.getDeltaMovement().horizontalDistanceSqr() > 0.003 ? 1.6f : 1.0f);
         RandomSource r = sp.getRandom();
         Vec3 dir = look.add((r.nextDouble() - 0.5) * 2 * spread,

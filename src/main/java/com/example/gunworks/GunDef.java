@@ -20,6 +20,8 @@ public final class GunDef {
 
     public float aimX, aimY, aimZ, aimYaw = -10f, aimDist = 0.3f, aimZoom = 1.2f, aimSpread = 0.4f;
 
+    public final float[][] opticAim = new float[4][];
+
     public final RegistryObject<Item> ammo, gun, suppressor, extMag, drumMag;
 
     public GunDef(String id, RegistryObject<Item> ammo, float damage, int fireInterval, boolean automatic,
@@ -50,6 +52,15 @@ public final class GunDef {
         this.aimSpread = spreadMul;
         return this;
     }
+
+    public GunDef optic(Optic o, float x, float y, float z) {
+        opticAim[o.ordinal()] = new float[] {x, y, z};
+        return this;
+    }
+
+    public float aimX(Optic o) { float[] v = opticAim[o.ordinal()]; return v == null ? aimX : v[0]; }
+    public float aimY(Optic o) { float[] v = opticAim[o.ordinal()]; return v == null ? aimY : v[1]; }
+    public float aimZ(Optic o) { float[] v = opticAim[o.ordinal()]; return v == null ? aimZ : v[2]; }
 
     public GunDef modes(FireMode... modes) {
         this.fireModes = modes;

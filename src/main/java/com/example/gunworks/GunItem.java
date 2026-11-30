@@ -68,6 +68,8 @@ public class GunItem extends Item {
             case DRUM -> "Drum";
         }));
         if (GunAttachments.suppressed(stack)) tooltip.add(Component.literal("Suppressed"));
+        Optic optic = GunAttachments.optic(stack);
+        if (optic != Optic.NONE) tooltip.add(Component.literal("Optic: " + optic.label));
         super.appendHoverText(stack, ctx, tooltip, flag);
     }
 }
